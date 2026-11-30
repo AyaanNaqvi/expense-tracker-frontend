@@ -1,139 +1,154 @@
-html, body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-}
-
-
-  .screen {
+/* Shared layout */
+.screen {
   min-height: 100vh;
-  background-image: url("/public/bg.png");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 20px;
 }
 
-
-
-
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.topbar h1 {
+  font-size: 1.75rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
 }
 
 .card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
-}
-
-li {
-  font-size: 16px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.58);  
-  margin: 4px;          /* force visible text */
-}
-.groupbox {
-  position: relative;
-  left: 100px;
- bottom: 8px;;
-  width: fit-content;
-  
-}
-
-.grouplist{
-position: relative;
-top: 125px;
-left: 300px;
-width: 400px;
-max-height: 330px;
-overflow-y: auto;
- scrollbar-width: none;
-}
-.expenselist{ 
-position: fixed;
-top: 255px;
-  right: 105px;
-  width: fit-content;
-width: 450px;
-
- 
-                 
-      overflow-y: visible;
-
-        
-
-}
-.addbutton{
-position: relative;
-top: 160px;
-left:920px;
-border-radius: 2.5px;
-  box-shadow: 0 0 15px rgb(255, 255, 255);
-  background-color: rgb(180, 172, 172);
-  opacity: 0.8;
-
-}
-.buttons{
-  border-radius: 2.5px;
-  box-shadow: 0 0 15px rgb(255, 255, 255);
-  background-color: rgb(180, 172, 172);
-  opacity: 0.4;
-  
-  margin-left: 10px;
-
-}
-.addmodal{
-  position: fixed;
-  background-color: #ebebeb;
-  left: 950px;
-    width: 380px;
-  max-width: 90vw;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
 
-  background-color: #ebebeb;
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  background: red;
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
 
+/* Lists */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.list li:last-child {
+  border-bottom: none;
+}
+
+.list .amount {
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 4px 0;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Button variants */
+.buttons {
+  padding: 0.3em 0.7em;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+}
+.buttons:hover {
+  background: var(--bg);
+  border-color: #d1d5db;
+}
+.buttons.danger:hover {
+  color: var(--danger);
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+/* Form rows */
+.form-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.form-row input {
+  flex: 1;
+}
+
+/* Modals (react-modal) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
   z-index: 1000;
 }
 
-.groupbox{
-  
+.modal {
+  width: 400px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
+.modal h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
 
+.modal .list {
+  max-height: 200px;
+}
 
-
-
-
-
-
-
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}

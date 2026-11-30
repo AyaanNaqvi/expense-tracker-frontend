@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
 import Modal from "react-modal";
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { groupapi } from "./api/groupsapi";
 import { userapi } from "./api/userapi";
 import { getusers, groupmembersapi } from "./api/groupmemeberapi";
@@ -22,30 +22,32 @@ export function AddGroup({groupId,userId,expenseId,setuserId,setexpenseId,setgro
 
 
     const navigate= useNavigate();
+    // Load members only for the group just created on this screen (the
+    // members dialog is open). Otherwise groupId may still point at an
+    // old or deleted group from the home screen.
     useEffect(()=>{
 async function getlist(){
-     if (!groupId) return;
-    const data= await  getusers(groupId)
-    setUsers(data);
+     if (!groupId || !modalvisible) return;
+     try {
+        const data= await getusers(groupId)
+        setUsers(data);
+     } catch (err) {
+        console.error(err);
+        setUsers([]);
+     }
 }
 getlist();
-    },[groupId])
+    },[groupId, modalvisible])
     return (
-        <div className="addscreen">
-            <div className="addgrouptextandinput">
-    <h1
-     style={{
-color:"white",
-opacity: 0.6 
-}}>
+        <div className="screen addscreen">
+            <Link className="back" to="/">← Back to groups</Link>
+            <div className="card">
+    <h2>
         Add Group
-    </h1>
-    <div>
-    <input 
-    style={{
-        opacity:"0.6"
-    }}
-    placeholder="add group"
+    </h2>
+    <div className="form-row">
+    <input
+    placeholder="Group name"
     value={addtext}
     onChange={(e)=>setaddtext(e.target.value)}
     ></input>
@@ -62,45 +64,23 @@ onClick={async()=>{
 
 setexpenseamount("")}}  
 
-> +</button>
+>Create</button>
 </div>
 <div>
-  <Modal className='addmodal'
+  <Modal className='modal'
+  overlayClassName='modal-overlay'
   isOpen={modalvisible}
     closeTimeoutMS={200}
-  style={{
-     overlay: {
-      backgroundColor: "rgba(0, 0, 0, 0.35)", 
-    },
-    content: {
-      width: "380px",
-      maxWidth: "90vw",
-      inset: "unset",
-      margin: "auto",
-      padding: "20px",
-      borderRadius: "8px",
-      backgroundColor: "#ebebeb",
-        left: "550px",
-        top:"180px",
-        height: "250px",
-              height: "auto",       
-      overflow: "visible",
-        maxHeight: "1000px"
-
-    }
-  }}
   onRequestClose={()=>{setmodalvisible(false)
 
   }}>
-    <h1 style={{ 
-      "font-size": "23px",
-  "line-height": 9.5,
-  "margin": "18px"}}>
+    <h2>
         Add members to {addtext}
-    </h1>
-   
+    </h2>
+
+<div className="form-row">
 <input
-placeholder="add name"
+placeholder="Name"
 value={memberstext}
 onChange={(e)=>adddedmemberstext(e.target.value)
     
@@ -108,7 +88,7 @@ onChange={(e)=>adddedmemberstext(e.target.value)
 
 ></input>
 <input
-placeholder="add email"
+placeholder="Email"
 value={addemail}
 onChange={(e)=>setaddemail(e.target.value)
     
@@ -137,83 +117,69 @@ setuserId(user.id);
         }
         
     }>
-        +
-   
-     </button>
-  
-    
+        Add
 
-<ul>
+     </button>
+</div>
+
+<ul className="list">
     {users.map((member)=>{
-return( <li
-     style={{color: "black"}} key={member.id}>{member.user.username} </li>
+return( <li key={member.id}>{member.user.username} </li>
 )
-    
+
 })}
 </ul>
-<button 
+<div className="modal-footer">
+<button
 onClick={
     ()=>{
         setexpensemodalvisible(true)
         setmodalvisible(false)
-        
+
     }
 }>
-create group
+Create group
 </button>
+</div>
   </Modal>
 </div>
 
 
 <Modal
+  className='modal'
+  overlayClassName='modal-overlay'
   isOpen={expensemodalvisible}
-
-  style={{
-    overlay: {
-      backgroundColor: "rgba(0,0,0,0.35)",
-    },
-    content: {
-      position: "fixed",
-      inset: "50% auto auto 50%",
-      transform: "translate(-50%, -50%)",
-
-      width: "260px",
-      padding: "20px",
-
-      backgroundColor: "#ebebeb",
-      borderRadius: "8px",
-      boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
-      top: "272px",
-      opacity:0.8,
-     
-    }
-  }}
-
-
-
-
-
-
   onRequestClose={()=>{setexpensemodalvisible(false)}}
 >
+<h2>Add an expense</h2>
+<div className="form-row">
 <input
-placeholder="add expense"
+placeholder="Amount"
 value={expenseamount}
 onChange={(e)=>setexpenseamount(e.target.value)}
 >
 </input>
 <button
 onClick={async ()=>{
-    const expense= await expenseApi(groupId,users[0].user.id,expenseamount)
-    setexpenseId(expense.id)
-    
-    console.log("expense id:",expense.id,"expense amount:",expenseamount)
-    setexpensemodalvisible(false)
-    navigate("/")
+    if (!users.length) {
+        alert("Add at least one member before adding an expense.");
+        return;
+    }
+    try {
+        const expense= await expenseApi(groupId,users[0].user.id,expenseamount)
+        setexpenseId(expense.id)
+        console.log("expense id:",expense.id,"expense amount:",expenseamount)
+        setexpensemodalvisible(false)
+        navigate("/")
+    } catch (err) {
+        console.error(err);
+        alert("Couldn't save the expense. The group may have been deleted, or the amount isn't a number.");
+    }
 }}>
-done
+Done
 
 </button>
+</div>
 
   </Modal>
   

@@ -16,7 +16,7 @@ import { getusers } from './api/groupmemeberapi'
 
 
 
-export function Home({setgroupId,userId,users}) {
+export function Home({setgroupId,userId,users,setusers}) {
     const [text,settext]= useState("")
     const [groups,setgroups]= useState([])
     const [debts,setdebts]=useState({})
@@ -26,10 +26,12 @@ export function Home({setgroupId,userId,users}) {
 
   
     useEffect(()=>{
-    async function fetchlist(){ 
-      const updatedlist= await getGroups();
-    setgroups(updatedlist)
-
+    async function fetchlist(){
+      // reload users too, so members created on the Add Group screen
+      // have names here without a page refresh
+      const [updatedlist, userlist] = await Promise.all([getGroups(), getUser()]);
+      setgroups(updatedlist)
+      setusers(userlist)
     }
     fetchlist();
   },[])
@@ -53,74 +55,55 @@ fetchdebt();
 return (
 
 
-<div className='screen '
->
+<div className='screen'>
 
+<div className='topbar'>
+  <h1>Expense Tracker</h1>
+  <button onClick={()=>navigate("/add")}>
+    + Add group
+  </button>
+</div>
 
-<button className='addbutton'
-onClick={()=>navigate("/add")}
->
-Add group +
-</button>
-
-<div className='groupbox'>
-<ul className='grouplist'>
-<h1 style={{
-color:"white",
-opacity: 0.6 
-}}>
-  Groups</h1>
-
+<div className='columns'>
+<div className='card'>
+<h2>Groups</h2>
+{groups.length === 0 && <p className='empty'>No groups yet.</p>}
+<ul className='list'>
 {groups.map((gp)=>(
 
- <li
-  key={gp.Id}>{gp.name}
+ <li key={gp.Id}>
+  <span>{gp.name}</span>
+  <span className='row-actions'>
 <button
 className='buttons'
-onClick={async () => {
-  await deletegroup(gp.Id);
-  setgroups(prev => prev.filter(g => g.Id !== gp.Id));
-}}
-
-
-
-
->
-  ✔
-</button>
-
-<button
-className='buttons'
-
-onClick={()=>{ 
+onClick={()=>{
   setgroupId(gp.Id)
   navigate("/members")
 }
 }>
-:
+Members
 </button>
+<button
+className='buttons danger'
+title='Settle & remove group'
+onClick={async () => {
+  await deletegroup(gp.Id);
+  setgroups(prev => prev.filter(g => g.Id !== gp.Id));
+}}
+>
+  ✔
+</button>
+  </span>
 </li>
 ))}
-
-
-
-
-
-
-
-
-
-
-
-
 </ul>
  </div>
 
 
-<div className='expense'>
- 
-
-<ul className='expenselist'>
+<div className='card'>
+<h2>Balances</h2>
+{Object.keys(debts).length === 0 && <p className='empty'>Everyone is settled up.</p>}
+<ul className='list'>
 
 {users.length == 0? null :
 Object.entries(debts).map(
@@ -133,7 +116,8 @@ Object.entries(debts).map(
     const finalamount= Math.abs( Math.round(amount))
     return (
     <li key={key}>
-{owedbyusername} owes {paidbyusername} {finalamount}
+<span>{owedbyusername} owes {paidbyusername}</span>
+<span className='amount'>{finalamount}</span>
     </li>
     )
   }
@@ -143,14 +127,8 @@ Object.entries(debts).map(
 
 }
 </ul>
-
-
-
 </div>
-
-
-
-
+</div>
 
     </div>
 
@@ -188,8 +166,6 @@ export default function App() {
         <Route
         path='/members'
 element={<Userlist
-users={users}
-setusers={setusers}
 groupId={groupId}
 userId={userId}
 expenseId={expenseId}
